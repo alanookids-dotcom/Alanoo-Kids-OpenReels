@@ -354,8 +354,8 @@ export function HomePage() {
                 {[
                   ["01", "Story & duration", "Set story, audience, runtime and platform."],
                   ["02", "Production bible", "Lock identity, clothing, locations, props, lighting and style."],
-                  ["03", "Storyboard batches", "Create connected 3×3 boards, 9 scenes per batch; use 2×2 only when four larger panels are needed."],
-                  ["04", "Scene extraction", "Export every approved panel as its own image, in order, without numbers or borders."],
+                  ["03", "Google Flow shots", "Create one clear cinematic shot per prompt; no 3×3 grids or contact sheets."],
+                  ["04", "Reference each shot", "Attach only the correct approved character reference to each Flow shot; keep backgrounds and actions specific to that shot."],
                   ["05", "Animation & SFX", "Animate actions, expressions and camera movement; natural sound effects only, no music."],
                   ["06", "Dialogue / narration", "Create consistent character dialogue or one continuous narrator track, synchronized to visuals."],
                   ["07", "Edit & quality check", "Assemble in sequence and check identity, continuity, audio sync, duration and aspect ratio."]
