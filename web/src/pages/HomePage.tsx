@@ -336,6 +336,13 @@ export function HomePage() {
                     ))}
                   </ol>
                   <p className="mt-2 text-[10px] text-muted-foreground">Planning manifest ready. This does not generate media.</p>
+                  <a
+                    href="/api/v1/free-plans/five-senses"
+                    download="Alanoo-Kids-Five-Senses-Production-Plan.json"
+                    className="mt-3 inline-flex items-center rounded-md border border-border px-3 py-2 text-[11px] font-medium text-foreground hover:bg-muted"
+                  >
+                    Download full production plan (JSON)
+                  </a>
                 </div>
               )}
             </div>
