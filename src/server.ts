@@ -346,7 +346,7 @@ const renderFiveSenses = async (request: any, reply: any) => {
         "[composite]zoompan=z='min(zoom+0.0012,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=96:s=1280x720:fps=12[motion]",
         "[motion]drawbox=x=0:y=ih-130:w=iw:h=130:color=black@0.52:t=fill,drawtext=fontfile=" + font + ":textfile=" + textFile + ":fontcolor=white:fontsize=28:x=(w-text_w)/2:y=h-85[vout]",
       ].join(";");
-      execFileSync("ffmpeg", ["-y","-loop","1","-i",input,"-filter_complex",filters,"-t","8","-r","12","-c:v","libx264","-preset","ultrafast","-crf","27","-threads","2","-pix_fmt","yuv420p",segment], { stdio:"pipe", timeout:120000 });
+      execFileSync("ffmpeg", ["-y","-loop","1","-i",input,"-filter_complex",filters,"-map","[vout]","-t","8","-r","12","-c:v","libx264","-preset","ultrafast","-crf","27","-threads","2","-pix_fmt","yuv420p",segment], { stdio:"pipe", timeout:120000 });
       segments.push(segment);
     }
     const listPath = path.join(outputDir,"concat.txt");
