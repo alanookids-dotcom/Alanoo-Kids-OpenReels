@@ -87,7 +87,8 @@ export function HomePage() {
   const navigate = useNavigate();
   const [topic, setTopic] = useState("");
   const [archetype, setArchetype] = useState("");
-  const [platform, setPlatform] = useState("youtube");
+  const [platform, setPlatform] = useState("youtube-long");
+  const [durationMinutes, setDurationMinutes] = useState(10);
   const [llmProvider, setLlmProvider] = useState("gemini");
   const [llmModel, setLlmModel] = useState("");
   const [llmBaseUrl, setLlmBaseUrl] = useState("");
@@ -139,6 +140,7 @@ export function HomePage() {
         archetype: archetype || undefined,
         pacing: pacing || undefined,
         platform,
+        ...(platform === "youtube-long" ? { durationSeconds: durationMinutes * 60 } : {}),
         dryRun,
         noMusic: true,
         noVideo: true,
@@ -215,6 +217,22 @@ export function HomePage() {
                   ))}
                 </SelectContent>
               </Select>
+
+              {platform === "youtube-long" && (
+                <div className="flex items-center gap-2 rounded-[8px] border border-border px-3 py-1">
+                  <label htmlFor="duration-minutes" className="text-xs font-medium text-text-subtle">Duration</label>
+                  <Input
+                    id="duration-minutes"
+                    type="number"
+                    min={1}
+                    max={15}
+                    value={durationMinutes}
+                    onChange={(e) => setDurationMinutes(Math.min(15, Math.max(1, Number(e.target.value) || 1)))}
+                    className="h-6 w-12 border-0 bg-transparent p-0 text-xs"
+                  />
+                  <span className="text-xs text-text-subtle">min</span>
+                </div>
+              )}
 
               {/* Pacing selector */}
               <Select value={pacing} onValueChange={(v) => setPacing(v ?? "")}>
