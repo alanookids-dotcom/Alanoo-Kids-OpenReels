@@ -305,7 +305,7 @@ const renderFiveSenses = async (request: any, reply: any) => {
       const filters = [
         "scale=1920:1080:force_original_aspect_ratio=increase",
         "crop=1920:1080",
-        "zoompan=z='min(zoom+0.0007,1.055)':d=192:s=1920x1080:fps=24",
+        
         "drawbox=x=0:y=ih-190:w=iw:h=190:color=black@0.52:t=fill",
         "drawtext=fontfile=" + font + ":textfile=" + textFile + ":fontcolor=white:fontsize=42:x=(w-text_w)/2:y=h-125"
       ].join(",");
