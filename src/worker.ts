@@ -91,6 +91,20 @@ interface JobMeta {
   error?: string;
 }
 
+function loadCharacterReferences(): Partial<Record<"tamim" | "marita" | "ali", string>> {
+  const refsDir = path.join(JOBS_DIR, "_character_refs");
+  const result: Partial<Record<"tamim" | "marita" | "ali", string>> = {};
+  for (const character of ["tamim", "marita", "ali"] as const) {
+    try {
+      const meta = JSON.parse(fs.readFileSync(path.join(refsDir, character, "meta.json"), "utf-8")) as { contentType?: string };
+      const ext = meta.contentType === "image/jpeg" ? ".jpg" : meta.contentType === "image/png" ? ".png" : meta.contentType === "image/webp" ? ".webp" : "";
+      const imagePath = path.join(refsDir, character, "reference" + ext);
+      if (ext && fs.existsSync(imagePath)) result[character] = imagePath;
+    } catch { /* reference not uploaded yet */ }
+  }
+  return result;
+}
+
 function writeMeta(jobDir: string, meta: JobMeta) {
   const tmpPath = jobDir + "/.meta.tmp";
   fs.writeFileSync(tmpPath, JSON.stringify(meta, null, 2));
@@ -285,6 +299,7 @@ const worker = new Worker<JobData>(
         pacing,
         platform,
         durationSeconds,
+        characterReferences: loadCharacterReferences(),
         dryRun,
         noMusic,
         musicProvider: providerInstances.music,
