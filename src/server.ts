@@ -172,6 +172,7 @@ app.get("/api/v1/providers", async () => ({
 // --- Job creation ---
 interface CreateJobBody {
   topic: string;
+  durationSeconds?: number;
   archetype?: string;
   pacing?: string;
   platform?: string;
@@ -196,7 +197,7 @@ interface CreateJobBody {
 }
 
 app.post<{ Body: CreateJobBody }>("/api/v1/jobs", async (request, reply) => {
-  const { topic, archetype, pacing, platform, dryRun, noMusic, noVideo, direction, score, providers, keys } =
+  const { topic, durationSeconds, archetype, pacing, platform, dryRun, noMusic, noVideo, direction, score, providers, keys } =
     request.body ?? {};
 
   if (!topic || typeof topic !== "string" || topic.trim().length === 0) {
@@ -223,12 +224,26 @@ app.post<{ Body: CreateJobBody }>("/api/v1/jobs", async (request, reply) => {
       .send({ error: `Unknown pacing tier: ${pacing}. Available: ${validPacingTiers.join(", ")}` });
   }
 
-  // Validate platform if provided
+  // Resolve platform from requested duration before queueing.
+  // Never silently route a long-form request to vertical YouTube Shorts.
+  if (durationSeconds != null && (!Number.isFinite(durationSeconds) || durationSeconds <= 0)) {
+    return reply.status(400).send({ error: "durationSeconds must be a positive number" });
+  }
+  const resolvedPlatform = platform ?? (durationSeconds != null && durationSeconds > 60 ? "youtube-long" : "youtube");
   const validPlatforms = Object.keys(PLATFORMS);
-  if (platform && !validPlatforms.includes(platform)) {
+  if (!validPlatforms.includes(resolvedPlatform)) {
     return reply
       .status(400)
-      .send({ error: `Unknown platform: ${platform}. Available: ${validPlatforms.join(", ")}` });
+      .send({ error: `Unknown platform: ${resolvedPlatform}. Available: ${validPlatforms.join(", ")}` });
+  }
+  const platformConfig = PLATFORMS[resolvedPlatform];
+  if (durationSeconds != null && durationSeconds > platformConfig.maxDurationSeconds) {
+    return reply.status(400).send({
+      error: `Requested duration (${durationSeconds}s) exceeds ${resolvedPlatform} maximum (${platformConfig.maxDurationSeconds}s)`,
+    });
+  }
+  if (durationSeconds != null && durationSeconds > 60 && resolvedPlatform !== "youtube-long") {
+    return reply.status(400).send({ error: "Long-form videos must use youtube-long (16:9), not a vertical Shorts profile." });
   }
 
   // Validate direction text size if provided
@@ -263,7 +278,7 @@ app.post<{ Body: CreateJobBody }>("/api/v1/jobs", async (request, reply) => {
     topic: topic.trim(),
     archetype,
     pacing,
-    platform: platform ?? "youtube",
+    platform: resolvedPlatform,
     dryRun: dryRun ?? false,
     noMusic: noMusic !== false,
     noVideo: noVideo !== false,
