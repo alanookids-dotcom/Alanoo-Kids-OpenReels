@@ -237,6 +237,39 @@ app.post<{ Body: { character: string; filename: string; contentType: string; dat
   },
 );
 
+// --- Free, deterministic Alanoo Kids storyboard planner (no external AI calls) ---
+app.get("/api/v1/free-plans/five-senses", async () => {
+  const scenes = [
+    { number: 1, sense: "Sight", character: "Tamim", seconds: 8, line: "I can see beautiful colors with my eyes!", visual: "Tamim points to colorful flowers and butterflies in the same magical garden.", sfx: ["gentle garden ambience", "butterfly wings", "soft sparkle"] },
+    { number: 2, sense: "Hearing", character: "Marita", seconds: 8, line: "I hear the birds singing with my ears!", visual: "Marita cups one hand behind her ear while birds sing on a nearby branch.", sfx: ["clear birdsong", "leaves rustling", "soft breeze"] },
+    { number: 3, sense: "Smell", character: "Ali", seconds: 8, line: "I smell a lovely flower with my nose!", visual: "Ali gently smells a flower as its petals move in a light breeze.", sfx: ["soft breeze", "flower and leaf rustle"] },
+    { number: 4, sense: "Taste", character: "Tamim", seconds: 8, line: "Yum! This strawberry tastes sweet!", visual: "Tamim takes a small bite of a clean red strawberry and smiles.", sfx: ["gentle bite", "happy sparkle"] },
+    { number: 5, sense: "Touch", character: "Tamim, Marita and Ali", seconds: 8, line: "We feel the world with our skin! Five senses, five ways to explore!", visual: "All three friends gently touch tree bark, then smile toward the camera.", sfx: ["fingers brushing bark", "soft magical chime", "gentle clap"] }
+  ];
+  const identityLock = "Use the privately stored approved Alanoo Kids reference images. Preserve exact facial identity, hairstyle, glasses, age appearance, body proportions and original clothing. Never substitute, blend, redesign or beautify the children. Keep one consistent magical garden, lighting and color palette. No music, no watermark, no generated lettering.";
+  const formats = ["9:16", "16:9"].map(ratio => ({
+    ratio,
+    scenes: scenes.map(scene => ({
+      ...scene,
+      imagePrompt: "Cinematic 3D educational cartoon for children. " + scene.visual + " " + identityLock + (ratio === "9:16" ? " Compose vertically in 9:16; keep full character safely inside frame with subtitle-safe space." : " Compose horizontally in 16:9; keep all characters and actions fully inside frame with subtitle-safe space."),
+      motionPrompt: "8-second gentle cinematic motion. " + scene.visual + " Natural blinking and restrained gestures; slow camera push-in; maintain exact character identity and clothing; no morphing or face changes.",
+      audio: { language: "American English", delivery: "slow, clear, child-friendly", dialogue: scene.line, soundEffects: scene.sfx, music: "none" }
+    }))
+  }));
+  return {
+    project: "Alanoo Kids — The Amazing Five Senses",
+    mode: "free-planning-only",
+    externalAIRequests: 0,
+    durationSeconds: 40,
+    sceneCount: 5,
+    sceneDurationSeconds: 8,
+    language: "American English",
+    identityLock,
+    formats,
+    note: "This is a planning manifest only. It does not generate images, audio or video and incurs no AI provider charges."
+  };
+});
+
 // --- Job creation ---
 interface CreateJobBody {
   topic: string;
