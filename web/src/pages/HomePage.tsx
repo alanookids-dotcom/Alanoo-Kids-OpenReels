@@ -87,11 +87,11 @@ export function HomePage() {
   const [topic, setTopic] = useState("");
   const [archetype, setArchetype] = useState("");
   const [platform, setPlatform] = useState("youtube");
-  const [llmProvider, setLlmProvider] = useState("anthropic");
+  const [llmProvider, setLlmProvider] = useState("gemini");
   const [llmModel, setLlmModel] = useState("");
   const [llmBaseUrl, setLlmBaseUrl] = useState("");
   const [searchProvider, setSearchProvider] = useState("");
-  const [ttsProvider, setTtsProvider] = useState("elevenlabs");
+  const [ttsProvider, setTtsProvider] = useState("kokoro");
   const [imageProvider, setImageProvider] = useState("gemini");
   const [musicProvider, setMusicProvider] = useState("bundled");
   const [pacing, setPacing] = useState("");
@@ -139,6 +139,8 @@ export function HomePage() {
         pacing: pacing || undefined,
         platform,
         dryRun,
+        noMusic: true,
+        noVideo: true,
         ...(directionText.trim() ? { direction: directionText.trim() } : {}),
         ...(scoreJson ? { score: scoreJson } : {}),
         providers: {
