@@ -1,5 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { execFileSync } from "node:child_process";
 import { timingSafeEqual } from "node:crypto";
 import cors from "@fastify/cors";
 import fastifyStatic from "@fastify/static";
@@ -268,6 +269,64 @@ app.get("/api/v1/free-plans/five-senses", async () => {
     formats,
     note: "This is a planning manifest only. It does not generate images, audio or video and incurs no AI provider charges."
   };
+});
+
+// --- Free local MP4 assembly from privately stored character stills ---
+app.post("/api/v1/free-render/five-senses", async (_request, reply) => {
+  const plan = [
+    { character: "tamim", label: "SIGHT", line: "I can see beautiful colors with my eyes!" },
+    { character: "marita", label: "HEARING", line: "I hear the birds singing with my ears!" },
+    { character: "ali", label: "SMELL", line: "I smell a lovely flower with my nose!" },
+    { character: "tamim", label: "TASTE", line: "Yum! This strawberry tastes sweet!" },
+    { character: "tamim", label: "TOUCH", line: "We feel the world with our skin! Five senses, five ways to explore!" }
+  ];
+  const refs = plan.map((scene) => {
+    const dir = path.join(CHARACTER_REFS_DIR, scene.character);
+    try {
+      const meta = JSON.parse(fs.readFileSync(path.join(dir, "meta.json"), "utf-8")) as { contentType?: string };
+      const ext = meta.contentType === "image/jpeg" ? ".jpg" : meta.contentType === "image/png" ? ".png" : meta.contentType === "image/webp" ? ".webp" : "";
+      const file = path.join(dir, "reference" + ext);
+      return ext && fs.existsSync(file) ? file : null;
+    } catch { return null; }
+  });
+  const missing = [...new Set(plan.filter((_, i) => !refs[i]).map(x => x.character))];
+  if (missing.length) return reply.status(409).send({ error: "Missing private character references", missing, mode: "no-cost" });
+  const outputDir = path.join(JOBS_DIR, "_free_five_senses");
+  await fs.promises.mkdir(outputDir, { recursive: true, mode: 0o700 });
+  const font = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
+  const segments: string[] = [];
+  try {
+    for (let i = 0; i < plan.length; i++) {
+      const scene = plan[i]!;
+      const input = refs[i]!;
+      const textFile = path.join(outputDir, "caption-" + (i + 1) + ".txt");
+      const segment = path.join(outputDir, "scene-" + (i + 1) + ".mp4");
+      await fs.promises.writeFile(textFile, scene.label + "  |  " + scene.line, { mode: 0o600 });
+      const filters = [
+        "scale=1920:1080:force_original_aspect_ratio=increase",
+        "crop=1920:1080",
+        "zoompan=z='min(zoom+0.0007,1.055)':d=192:s=1920x1080:fps=24",
+        "drawbox=x=0:y=ih-190:w=iw:h=190:color=black@0.52:t=fill",
+        "drawtext=fontfile=" + font + ":textfile=" + textFile + ":fontcolor=white:fontsize=42:x=(w-text_w)/2:y=h-125"
+      ].join(",");
+      execFileSync("ffmpeg", ["-y","-loop","1","-i",input,"-vf",filters,"-t","8","-r","24","-an","-c:v","libx264","-preset","ultrafast","-pix_fmt","yuv420p",segment], { stdio:"pipe", timeout:120000 });
+      segments.push(segment);
+    }
+    const listPath = path.join(outputDir,"concat.txt");
+    await fs.promises.writeFile(listPath,segments.map(f => "file '" + f.replace(/'/g,"'\\''") + "'").join("\n"),{mode:0o600});
+    const finalPath = path.join(outputDir,"Alanoo-Kids-Five-Senses-40s.mp4");
+    execFileSync("ffmpeg",["-y","-f","concat","-safe","0","-i",listPath,"-c","copy","-movflags","+faststart",finalPath],{stdio:"pipe",timeout:120000});
+    return { ok:true, mode:"free-local-assembly", video:"/api/v1/free-render/five-senses/download", durationSeconds:40, scenes:5, resolution:"1920x1080", fps:24, audio:"none", note:"Still-image pan/zoom video with captions; no generated narration or sound effects." };
+  } catch (error) {
+    request.log.error(error);
+    return reply.status(500).send({ error:"Local FFmpeg assembly failed", detail:String(error).slice(0,500), mode:"no-cost" });
+  }
+});
+
+app.get("/api/v1/free-render/five-senses/download", async (_request, reply) => {
+  const file = path.join(JOBS_DIR,"_free_five_senses","Alanoo-Kids-Five-Senses-40s.mp4");
+  if (!fs.existsSync(file)) return reply.status(404).send({error:"Video not rendered yet"});
+  return reply.type("video/mp4").header("Content-Disposition",'attachment; filename="Alanoo-Kids-Five-Senses-40s.mp4"').send(fs.createReadStream(file));
 });
 
 // --- Job creation ---
