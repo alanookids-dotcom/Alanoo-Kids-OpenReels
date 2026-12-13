@@ -45,7 +45,9 @@ function loadDirectorSystemPrompt(platform?: string): string {
     // Use default
   }
 
-  if (platform === "youtube-long") {\n    systemPrompt += "\\n\\n## PLATFORM OVERRIDE: LONG-FORM YOUTUBE\\nThis is a 10-15 minute horizontal 16:9 educational episode, NOT a Short. Create 12-16 scenes with a coherent beginning, middle, and end. Write 110-140 spoken words per scene and 1,700-2,200 words total, paced at approximately 145-150 words per minute. Do not compress the story into a short-form hook/CTA format. Scene 1 introduces the episode; middle scenes teach and develop the story; the final scene provides a concise recap and natural sign-off. Every scene must have enough narration to sustain its visual duration.\\n";\n  }\n\n  // Inject full playbook for content strategy guidance
+  if (platform === "youtube-long") {
+    systemPrompt += "\\n\\n## PLATFORM OVERRIDE: LONG-FORM YOUTUBE\\nThis is a 10-15 minute horizontal 16:9 educational episode, NOT a Short. Create 12-16 scenes with a coherent beginning, middle, and end. Write 110-140 spoken words per scene and 1,700-2,200 words total, paced at approximately 145-150 words per minute. Do not compress the story into a short-form hook/CTA format. Scene 1 introduces the episode; middle scenes teach and develop the story; the final scene provides a concise recap and natural sign-off. Every scene must have enough narration to sustain its visual duration.\\n";
+  }\n\n  // Inject full playbook for content strategy guidance
   try {
     const playbook = loadPlaybook();
     systemPrompt += "\n\n## Reference: Content Playbook\n\n" + playbook;
@@ -62,7 +64,8 @@ export async function generateDirectorScore(
   researchContext: ResearchResult,
   options?: { archetype?: string; pacing?: string; videoEnabled?: boolean; direction?: string; platform?: string },
 ): Promise<DirectorScoreOutput> {
-  const isLongForm = options?.platform === "youtube-long";\n  const systemPrompt = loadDirectorSystemPrompt(options?.platform);
+  const isLongForm = options?.platform === "youtube-long";
+  const systemPrompt = loadDirectorSystemPrompt(options?.platform);
 
   const archetypes = listArchetypes();
   const archetypeInstruction = options?.archetype
@@ -78,7 +81,9 @@ export async function generateDirectorScore(
     : "";
 
   // Resolve pacing tier: explicit --pacing override > archetype default > lookup table
-  const pacingInstruction = isLongForm\n    ? "LONG-FORM PACING: Create 12-16 scenes. Each scene needs 110-140 spoken words. Total narration must be 1,700-2,200 words for a 10-15 minute episode. Use a clear educational narrative arc, explain concepts with examples, and include smooth transitions between ideas."\n    : buildPacingInstruction(options?.archetype, options?.pacing);
+  const pacingInstruction = isLongForm
+    ? "LONG-FORM PACING: Create 12-16 scenes. Each scene needs 110-140 spoken words. Total narration must be 1,700-2,200 words for a 10-15 minute episode. Use a clear educational narrative arc, explain concepts with examples, and include smooth transitions between ideas."
+    : buildPacingInstruction(options?.archetype, options?.pacing);
 
   const directionSection = options?.direction?.trim()
     ? `\n## Creative Direction (from the producer)\n\n${options.direction}\n\nHonor these creative constraints while exercising your judgment on anything not specified.\n`
@@ -203,13 +208,16 @@ export async function reviseDirectorScore(
   critique: CritiqueResult,
   options?: { archetype?: string; pacing?: string; videoEnabled?: boolean; direction?: string; platform?: string },
 ): Promise<DirectorScoreOutput> {
-  const isLongForm = options?.platform === "youtube-long";\n  const systemPrompt = loadDirectorSystemPrompt(options?.platform);
+  const isLongForm = options?.platform === "youtube-long";
+  const systemPrompt = loadDirectorSystemPrompt(options?.platform);
 
   // Build revision instructions from critique, guarding nullable revision_instructions
   const revisionGuidance = critique.revision_instructions
     ?? `Address these weaknesses: ${critique.weaknesses.join("; ")}`;
 
-  const pacingInstruction = isLongForm\n    ? "LONG-FORM PACING: Preserve 12-16 scenes, 110-140 spoken words per scene, and 1,700-2,200 words total for a 10-15 minute episode. Do not compress into short-form."\n    : buildPacingInstruction(options?.archetype, options?.pacing);
+  const pacingInstruction = isLongForm
+    ? "LONG-FORM PACING: Preserve 12-16 scenes, 110-140 spoken words per scene, and 1,700-2,200 words total for a 10-15 minute episode. Do not compress into short-form."
+    : buildPacingInstruction(options?.archetype, options?.pacing);
 
   const videoEnabled = options?.videoEnabled ?? false;
   const visualTypes = videoEnabled
