@@ -138,6 +138,7 @@ export interface CreateJobRequest {
   archetype?: string;
   pacing?: string;
   platform?: string;
+  durationSeconds?: number;
   dryRun?: boolean;
   noMusic?: boolean;
   noVideo?: boolean;
