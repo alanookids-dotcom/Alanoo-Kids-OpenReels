@@ -392,7 +392,7 @@ function buildPipelineWorkflow(
       cb.onStageStart?.("research");
       const start = Date.now();
       try {
-        const output = await research(opts.llm, inputData.topic);
+        const output = await research(opts.llm, inputData.topic, opts.platform);
         llmUsages.push(output.usage);
         const dur = (Date.now() - start) / 1000;
         cb.onStageComplete?.("research", `${output.data.key_facts.length} facts`, dur);
@@ -434,7 +434,7 @@ function buildPipelineWorkflow(
       cb.onStageStart?.("director");
       const start = Date.now();
       const videoEnabled = !opts.noVideo && (opts.videoProviders?.length ?? 0) > 0;
-      const directorOpts = { archetype: opts.archetype, pacing: opts.pacing, videoEnabled, direction: opts.direction };
+      const directorOpts = { archetype: opts.archetype, pacing: opts.pacing, videoEnabled, direction: opts.direction, platform: opts.platform };
 
       // ── Replay mode: use provided score, skip generation + revision ──
       if (opts.replayScore) {
