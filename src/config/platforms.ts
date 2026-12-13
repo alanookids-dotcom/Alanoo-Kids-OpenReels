@@ -8,6 +8,14 @@ export interface PlatformConfig {
 }
 
 export const PLATFORMS: Record<string, PlatformConfig> = {
+  "youtube-long": {
+    width: 1920,
+    height: 1080,
+    fps: 30,
+    maxDurationSeconds: 900,
+    recommendedDurationSeconds: { min: 180, max: 900 },
+    codec: "h264",
+  },
   youtube: {
     width: 1080,
     height: 1920,
