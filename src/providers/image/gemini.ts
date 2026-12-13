@@ -13,9 +13,11 @@ export class GeminiImage implements ImageProvider {
   }
 
   async generate(prompt: string, style?: string): Promise<Buffer> {
-    const fullPrompt = style
-      ? `${prompt}. Style: ${style}. Vertical 9:16 aspect ratio, 1080x1920 pixels. No text, no watermarks.`
-      : `${prompt}. Vertical 9:16 aspect ratio, 1080x1920 pixels. No text, no watermarks.`;
+    const landscape = style?.toLowerCase().includes("landscape") ?? false;
+    const aspectInstruction = landscape
+      ? "Landscape 16:9 aspect ratio, 1920x1080 composition."
+      : "Vertical 9:16 aspect ratio, 1080x1920 composition.";
+    const fullPrompt = `${prompt}. ${style ? `Style: ${style}. ` : ""}${aspectInstruction} No text, no watermarks.`;
 
     const response = await this.client.models.generateContent({
       model: this.model,
