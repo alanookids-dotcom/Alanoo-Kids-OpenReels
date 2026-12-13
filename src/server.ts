@@ -303,9 +303,11 @@ const renderFiveSenses = async (request: any, reply: any) => {
       const segment = path.join(outputDir, "scene-" + (i + 1) + ".mp4");
       await fs.promises.writeFile(textFile, scene.label + "  |  " + scene.line, { mode: 0o600 });
       const filters = [
-        "scale=1280:720:force_original_aspect_ratio=increase",
-        "crop=1280:720",
-        
+        // First isolate the central square panel from a wide character reference sheet.
+        // Then fit it inside the landscape canvas instead of enlarging the entire contact sheet.
+        "crop='min(iw,ih)':'min(iw,ih)':'(iw-min(iw,ih))/2':'(ih-min(iw,ih))/2'",
+        "scale=1280:720:force_original_aspect_ratio=decrease",
+        "pad=1280:720:(ow-iw)/2:(oh-ih)/2:color=0x172033",
         "drawbox=x=0:y=ih-130:w=iw:h=130:color=black@0.52:t=fill",
         "drawtext=fontfile=" + font + ":textfile=" + textFile + ":fontcolor=white:fontsize=28:x=(w-text_w)/2:y=h-85"
       ].join(",");
