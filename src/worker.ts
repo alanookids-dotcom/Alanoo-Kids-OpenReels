@@ -42,6 +42,7 @@ interface JobData {
   archetype?: string;
   pacing?: string;
   platform: string;
+  durationSeconds?: number;
   dryRun: boolean;
   noMusic?: boolean;
   noVideo?: boolean;
@@ -99,7 +100,7 @@ function writeMeta(jobDir: string, meta: JobMeta) {
 const worker = new Worker<JobData>(
   "openreels",
   async (job: Job<JobData>) => {
-    const { topic, archetype, pacing, platform, dryRun, noMusic, noVideo, direction, score, providers, keys } =
+    const { topic, archetype, pacing, platform, durationSeconds, dryRun, noMusic, noVideo, direction, score, providers, keys } =
       job.data;
     const jobDir = path.join(JOBS_DIR, job.id!);
     fs.mkdirSync(jobDir, { recursive: true });
@@ -283,6 +284,7 @@ const worker = new Worker<JobData>(
         archetype,
         pacing,
         platform,
+        durationSeconds,
         dryRun,
         noMusic,
         musicProvider: providerInstances.music,
