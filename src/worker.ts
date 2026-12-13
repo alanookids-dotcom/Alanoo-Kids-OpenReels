@@ -231,8 +231,13 @@ const worker = new Worker<JobData>(
         meta.costEstimate = estimate;
         writeMeta(jobDir, meta);
         job.updateProgress({ stage: "director", type: "cost_estimate", estimate });
-        // Auto-confirm in worker mode (no interactive prompt)
-        return true;
+        // Fail closed: never auto-approve paid generation from a background worker.
+        // The estimate is recorded for review; image/TTS/video generation must not proceed.
+        meta.status = "awaiting_approval";
+        meta.error = "Generation paused: explicit cost approval is required.";
+        writeMeta(jobDir, meta);
+        job.updateProgress({ stage: "director", type: "approval_required", estimate });
+        return false;
       },
 
       onActualCost(cost) {
@@ -315,7 +320,7 @@ const worker = new Worker<JobData>(
     );
 
     // Update final meta
-    meta.status = meta.cancelRequested ? "cancelled" : "completed";
+    meta.status = meta.cancelRequested ? "cancelled" : meta.status === "awaiting_approval" ? "awaiting_approval" : "completed";
     meta.completedAt = new Date().toISOString();
     if (result.videoPath) {
       meta.videoPath = path.relative(jobDir, result.videoPath);
