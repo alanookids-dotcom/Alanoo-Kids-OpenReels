@@ -266,7 +266,7 @@ app.post<{ Body: CreateJobBody }>("/api/v1/jobs", async (request, reply) => {
     platform: platform ?? "youtube",
     dryRun: dryRun ?? false,
     noMusic: noMusic !== false,
-    noVideo: noVideo === true,
+    noVideo: noVideo !== false,
     ...(direction?.trim() ? { direction: direction.trim() } : {}),
     ...(validatedScore ? { score: validatedScore } : {}),
     providers: {
