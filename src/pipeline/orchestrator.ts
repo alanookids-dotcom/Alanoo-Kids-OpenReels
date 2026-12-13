@@ -169,7 +169,16 @@ async function generateAIImage(
     const imageStyle = platformConfig.width > platformConfig.height
       ? "Landscape 16:9 composition for long-form YouTube video"
       : "Vertical portrait composition for short-form video";
-    const imageBuffer = await opts.imageGen.generate(prompt, imageStyle);
+    const referenceImages = Object.entries(opts.characterReferences ?? {})
+      .filter(([character]) => new RegExp("\\b" + character + "\\b", "i").test(visualPrompt))
+      .flatMap(([, filePath]) => {
+        try {
+          const ext = path.extname(filePath).toLowerCase();
+          const mimeType = ext === ".jpg" || ext === ".jpeg" ? "image/jpeg" : ext === ".webp" ? "image/webp" : "image/png";
+          return [{ mimeType, dataBase64: fs.readFileSync(filePath).toString("base64") }];
+        } catch { return []; }
+      });
+    const imageBuffer = await opts.imageGen.generate(prompt, imageStyle, referenceImages);
     const filePath = path.join(assetsDir, `scene-${sceneIndex}-ai.png`);
     fs.writeFileSync(filePath, imageBuffer);
     return { path: filePath, usage, durationSeconds: null };
