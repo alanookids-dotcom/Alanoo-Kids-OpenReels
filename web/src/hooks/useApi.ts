@@ -161,6 +161,20 @@ export interface CharacterReferenceItem {
 }
 
 export const api = {
+  getFreeFiveSensesPlan() {
+    return fetchJson<{
+      project: string;
+      mode: string;
+      externalAIRequests: number;
+      durationSeconds: number;
+      sceneCount: number;
+      sceneDurationSeconds: number;
+      language: string;
+      formats: Array<{ ratio: string; scenes: Array<{ number: number; sense: string; character: string; seconds: number; line: string; visual: string; imagePrompt: string; motionPrompt: string; audio: { dialogue: string; soundEffects: string[]; music: string } }> }>;
+      note: string;
+    }>("/free-plans/five-senses");
+  },
+
   listCharacterReferences(token: string) {
     return fetchJson<{ items: CharacterReferenceItem[]; storage: string }>("/character-references", {
       headers: { "x-character-admin-token": token },
