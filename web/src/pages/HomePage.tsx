@@ -107,6 +107,9 @@ export function HomePage() {
   const [characterStatus, setCharacterStatus] = useState<Record<string, string>>({});
   const [savedCharacterRefs, setSavedCharacterRefs] = useState<Record<string, boolean>>({});
   const [uploadingCharacter, setUploadingCharacter] = useState("");
+  const [freePlan, setFreePlan] = useState<Awaited<ReturnType<typeof api.getFreeFiveSensesPlan>> | null>(null);
+  const [planningFree, setPlanningFree] = useState(false);
+
 
 
   const [archetypes, setArchetypes] = useState<Archetype[]>([]);
@@ -285,6 +288,56 @@ export function HomePage() {
 
             <div className="mt-3 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-[11px] text-amber-200">
               No-cost safe mode is active. Generation is paused before any external AI provider is called. You can save and verify character references without starting a paid job.
+            </div>
+
+            <div className="mt-3 rounded-lg border border-border p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-semibold text-foreground">Free Five Senses storyboard</div>
+                  <p className="mt-1 text-[11px] text-muted-foreground">Prepare the 5-scene script and separate 9:16 / 16:9 prompts. No external AI calls, no generation charges.</p>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={planningFree}
+                  onClick={async () => {
+                    setPlanningFree(true);
+                    setError("");
+                    try {
+                      const result = await api.getFreeFiveSensesPlan();
+                      setFreePlan(result);
+                    } catch (err) {
+                      setError(err instanceof Error ? err.message : "Could not prepare free storyboard");
+                    } finally {
+                      setPlanningFree(false);
+                    }
+                  }}
+                >
+                  {planningFree ? "Preparing..." : "Prepare free storyboard"}
+                </Button>
+              </div>
+              {freePlan && (
+                <div className="mt-3 rounded-md bg-muted/40 p-3">
+                  <div className="flex flex-wrap gap-2 text-[11px] text-muted-foreground">
+                    <span>{freePlan.sceneCount} scenes</span>
+                    <span>•</span>
+                    <span>{freePlan.durationSeconds} seconds</span>
+                    <span>•</span>
+                    <span>9:16 + 16:9</span>
+                    <span>•</span>
+                    <span>0 external AI calls</span>
+                  </div>
+                  <ol className="mt-2 space-y-2">
+                    {freePlan.formats[0]?.scenes.map((scene) => (
+                      <li key={scene.number} className="text-xs">
+                        <span className="font-semibold">{scene.number}. {scene.sense} — {scene.character}:</span> {scene.line}
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="mt-2 text-[10px] text-muted-foreground">Planning manifest ready. This does not generate media.</p>
+                </div>
+              )}
             </div>
 
             {/* Controls Row */}
