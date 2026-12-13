@@ -54,7 +54,8 @@ const CATEGORY_KEYS = Object.keys(TOPIC_CATEGORIES);
 
 const DISPLAY_NAMES: Record<string, string> = {
   // Platforms
-  youtube: "YouTube",
+  youtube: "YouTube Shorts (9:16)",
+  "youtube-long": "YouTube Long Video (16:9)",
   tiktok: "TikTok",
   instagram: "Instagram",
   // LLM
@@ -171,7 +172,7 @@ export function HomePage() {
             What story should we tell?
           </h1>
           <p className="mt-3 text-sm sm:text-base text-muted-foreground">
-            Describe a topic and we'll turn it into a fully rendered Short.
+            Choose YouTube Shorts (9:16) or a long YouTube video (16:9), then describe your topic.
           </p>
         </div>
 
