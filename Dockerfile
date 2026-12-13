@@ -18,6 +18,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libcups2 \
   && rm -rf /var/lib/apt/lists/*
 
+RUN command -v espeak-ng
+
 WORKDIR /app
 
 # Enable pnpm via corepack
