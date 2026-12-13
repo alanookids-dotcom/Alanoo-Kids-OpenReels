@@ -280,7 +280,7 @@ app.post<{ Body: CreateJobBody }>("/api/v1/jobs", async (request, reply) => {
     pacing,
     platform: resolvedPlatform,
     durationSeconds,
-    dryRun, dryRun ?? false,
+    dryRun: dryRun ?? false,
     noMusic: noMusic !== false,
     noVideo: noVideo !== false,
     ...(direction?.trim() ? { direction: direction.trim() } : {}),
