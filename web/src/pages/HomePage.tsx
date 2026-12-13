@@ -102,6 +102,11 @@ export function HomePage() {
   const [scoreJson, setScoreJson] = useState<Record<string, unknown> | null>(null);
   const [scoreFileName, setScoreFileName] = useState("");
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [characterAdminToken, setCharacterAdminToken] = useState("");
+  const [characterFiles, setCharacterFiles] = useState<Record<string, File | null>>({ tamim: null, marita: null, ali: null });
+  const [characterStatus, setCharacterStatus] = useState<Record<string, string>>({});
+  const [uploadingCharacter, setUploadingCharacter] = useState("");
+
 
   const [archetypes, setArchetypes] = useState<Archetype[]>([]);
   const [platforms, setPlatforms] = useState<Platform[]>([]);
@@ -197,6 +202,64 @@ export function HomePage() {
               placeholder="The science of black holes, how coffee changed history..."
               className="w-full bg-transparent text-[15px] text-foreground placeholder:text-text-faint focus:outline-none"
             />
+
+            {/* Private character reference library */}
+            <div className="mt-4 rounded-lg border border-border p-3">
+              <div className="mb-2 text-xs font-semibold text-foreground">Private character references</div>
+              <p className="mb-3 text-[11px] text-muted-foreground">Upload approved reference photos. Stored privately on the persistent server volume, not in GitHub.</p>
+              <Input
+                type="password"
+                autoComplete="off"
+                value={characterAdminToken}
+                onChange={(e) => setCharacterAdminToken(e.target.value)}
+                placeholder="Private upload access token"
+                className="mb-3 h-9 text-xs"
+              />
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {(["tamim", "marita", "ali"] as const).map((character) => (
+                  <div key={character} className="rounded-md bg-muted/40 p-2">
+                    <label className="mb-1 block text-xs font-medium capitalize">{character}</label>
+                    <Input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="h-9 text-[10px]"
+                      onChange={(e) => setCharacterFiles((prev) => ({ ...prev, [character]: e.target.files?.[0] ?? null }))}
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="mt-2 h-7 w-full text-[11px]"
+                      disabled={!characterAdminToken || !characterFiles[character] || uploadingCharacter === character}
+                      onClick={async () => {
+                        const file = characterFiles[character];
+                        if (!file) return;
+                        setUploadingCharacter(character);
+                        setCharacterStatus((prev) => ({ ...prev, [character]: "Uploading..." }));
+                        try {
+                          const dataUrl = await new Promise<string>((resolve, reject) => {
+                            const reader = new FileReader();
+                            reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not read image"));
+                            reader.onerror = () => reject(new Error("Could not read image"));
+                            reader.readAsDataURL(file);
+                          });
+                          await api.uploadCharacterReference(characterAdminToken, character, file.name, file.type, dataUrl);
+                          setCharacterStatus((prev) => ({ ...prev, [character]: "Saved privately" }));
+                          setCharacterFiles((prev) => ({ ...prev, [character]: null }));
+                        } catch (err) {
+                          setCharacterStatus((prev) => ({ ...prev, [character]: err instanceof Error ? err.message : "Upload failed" }));
+                        } finally {
+                          setUploadingCharacter("");
+                        }
+                      }}
+                    >
+                      {uploadingCharacter === character ? "Uploading..." : "Save reference"}
+                    </Button>
+                    {characterStatus[character] && <p className="mt-1 text-[10px] text-muted-foreground">{characterStatus[character]}</p>}
+                  </div>
+                ))}
+              </div>
+            </div>
 
             {/* Controls Row */}
             <div className="mt-4 flex items-center gap-2 flex-wrap">
