@@ -1,5 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
-import type { ImageProvider } from "../../schema/providers.js";
+import type { ImageProvider, ImageReference } from "../../schema/providers.js";
 
 export class GeminiImage implements ImageProvider {
   private client: GoogleGenAI;
@@ -12,7 +12,7 @@ export class GeminiImage implements ImageProvider {
     this.model = model;
   }
 
-  async generate(prompt: string, style?: string): Promise<Buffer> {
+  async generate(prompt: string, style?: string, references: ImageReference[] = []): Promise<Buffer> {
     const landscape = style?.toLowerCase().includes("landscape") ?? false;
     const aspectInstruction = landscape
       ? "Landscape 16:9 aspect ratio, 1920x1080 composition."
@@ -21,7 +21,7 @@ export class GeminiImage implements ImageProvider {
 
     const response = await this.client.models.generateContent({
       model: this.model,
-      contents: fullPrompt,
+      contents: [{ role: "user", parts: [{ text: `${fullPrompt} Use supplied reference images as strict character identity references. Preserve facial features, hairstyle, glasses, age appearance, and clothing. Do not substitute or redesign them.` }, ...references.map((ref) => ({ inlineData: { mimeType: ref.mimeType, data: ref.dataBase64 } }))] }],
       config: {
         responseModalities: ["image", "text"],
       },
