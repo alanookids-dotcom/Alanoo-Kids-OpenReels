@@ -55,6 +55,7 @@ export interface PipelineOptions {
   pacing?: string;
   platform: string;
   durationSeconds?: number;
+  characterReferences?: Partial<Record<"tamim" | "marita" | "ali", string>>;
   dryRun: boolean;
   preview: boolean;
   outputDir: string;
