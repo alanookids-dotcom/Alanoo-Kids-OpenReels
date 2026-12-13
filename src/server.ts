@@ -334,10 +334,8 @@ const renderFiveSenses = async (request: any, reply: any) => {
       const input = refs[i]!;
       const textFile = path.join(outputDir, "caption-" + (i + 1) + ".txt");
       const segment = path.join(outputDir, "scene-" + (i + 1) + ".mp4");
-      const speechFile = path.join(outputDir, "voice-" + (i + 1) + ".wav");
       await fs.promises.writeFile(textFile, scene.label + "  |  " + scene.line, { mode: 0o600 });
       // Offline American-English narration; fail clearly if the binary is missing.
-      execFileSync("/usr/bin/espeak-ng", ["-v", "en-us+f3", "-s", "138", "-a", "165", "-w", speechFile, scene.line], { stdio:"pipe", timeout:30000 });
       const filters = [
         // Build a full-frame blurred backdrop, foreground character and a
         // labeled motion chain so zoompan receives the composed video stream.
@@ -347,16 +345,15 @@ const renderFiveSenses = async (request: any, reply: any) => {
         "[backdrop][character]overlay=(W-w)/2:(H-h)/2:shortest=1[composite]",
         "[composite]zoompan=z='min(zoom+0.0012,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=96:s=1280x720:fps=12[motion]",
         "[motion]drawbox=x=0:y=ih-130:w=iw:h=130:color=black@0.52:t=fill,drawtext=fontfile=" + font + ":textfile=" + textFile + ":fontcolor=white:fontsize=28:x=(w-text_w)/2:y=h-85[vout]",
-        "[1:a]apad,atrim=duration=8,volume=1.0[aout]"
       ].join(";");
-      execFileSync("ffmpeg", ["-y","-loop","1","-i",input,"-i",speechFile,"-filter_complex",filters,"-map","[vout]","-map","[aout]","-t","8","-r","12","-c:v","libx264","-preset","ultrafast","-crf","27","-threads","2","-c:a","aac","-b:a","96k","-ar","44100","-pix_fmt","yuv420p",segment], { stdio:"pipe", timeout:120000 });
+      execFileSync("ffmpeg", ["-y","-loop","1","-i",input,"-filter_complex",filters,"-t","8","-r","12","-c:v","libx264","-preset","ultrafast","-crf","27","-threads","2","-pix_fmt","yuv420p",segment], { stdio:"pipe", timeout:120000 });
       segments.push(segment);
     }
     const listPath = path.join(outputDir,"concat.txt");
     await fs.promises.writeFile(listPath,segments.map(f => "file '" + f.replace(/'/g,"'\\''") + "'").join("\n"),{mode:0o600});
     const finalPath = path.join(outputDir,"Alanoo-Kids-Five-Senses-40s.mp4");
     execFileSync("ffmpeg",["-y","-f","concat","-safe","0","-i",listPath,"-c","copy","-movflags","+faststart",finalPath],{stdio:"pipe",timeout:120000});
-    return { ok:true, mode:"free-local-assembly", video:"/api/v1/free-render/five-senses/download", durationSeconds:40, scenes:5, resolution:"1280x720", fps:12, audio:"offline American-English narration (espeak-ng); no music", note:"Still-image pan/zoom with locally generated narration; no paid API or external AI media generation." };
+    return { ok:true, mode:"free-local-assembly", video:"/api/v1/free-render/five-senses/download", durationSeconds:40, scenes:5, resolution:"1280x720", fps:12, audio:"not yet added", note:"Still-image pan/zoom with locally generated narration; no paid API or external AI media generation." };
   } catch (error) {
     request.log.error(error);
     return reply.status(500).send({ error:"Local FFmpeg assembly failed", detail:String(error).slice(0,500), mode:"no-cost" });
