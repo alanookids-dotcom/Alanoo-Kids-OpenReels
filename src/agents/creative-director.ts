@@ -36,7 +36,7 @@ export interface DirectorScoreOutput {
 }
 
 /** Load the creative director system prompt with playbook injection */
-function loadDirectorSystemPrompt(platform?: string): string {
+function loadDirectorSystemPrompt(platform?: string, durationSeconds?: number): string {
   let systemPrompt = buildDefaultPrompt();
 
   try {
@@ -46,7 +46,11 @@ function loadDirectorSystemPrompt(platform?: string): string {
   }
 
   if (platform === "youtube-long") {
-    systemPrompt += "\n\n## PLATFORM OVERRIDE: LONG-FORM YOUTUBE\nThis is a 10-15 minute horizontal 16:9 educational episode, NOT a Short. Create 12-16 scenes with a coherent beginning, middle, and end. Write 110-140 spoken words per scene and 1,700-2,200 words total, paced at approximately 145-150 words per minute. Do not compress the story into a short-form hook/CTA format. Scene 1 introduces the episode; middle scenes teach and develop the story; the final scene provides a concise recap and natural sign-off. Every scene must have enough narration to sustain its visual duration.\n";
+    const duration = Math.max(60, durationSeconds ?? 600);
+    const targetWords = Math.round((duration / 60) * 147);
+    const minWords = Math.round(targetWords * 0.94);
+    const maxWords = Math.round(targetWords * 1.06);
+    systemPrompt += `\n\n## PLATFORM OVERRIDE: LONG-FORM YOUTUBE\nThis is a ${Math.round(duration / 60)}-minute horizontal 16:9 educational episode, NOT a Short. Create 12-16 scenes with a coherent beginning, middle, and end. Target approximately ${targetWords} spoken words total (acceptable range ${minWords}-${maxWords}), paced at approximately 147 words per minute. Distribute narration naturally across scenes; do not force equal scene lengths. Do not compress the story into a short-form hook/CTA format. Scene 1 introduces the episode; middle scenes teach and develop the story; the final scene provides a concise recap and natural sign-off. Every scene must have enough narration to sustain its visual duration.\n`;
   }
 
   // Inject full playbook for content strategy guidance
@@ -64,10 +68,10 @@ export async function generateDirectorScore(
   llm: LLMProvider,
   topic: string,
   researchContext: ResearchResult,
-  options?: { archetype?: string; pacing?: string; videoEnabled?: boolean; direction?: string; platform?: string },
+  options?: { archetype?: string; pacing?: string; videoEnabled?: boolean; direction?: string; platform?: string; durationSeconds?: number },
 ): Promise<DirectorScoreOutput> {
   const isLongForm = options?.platform === "youtube-long";
-  const systemPrompt = loadDirectorSystemPrompt(options?.platform);
+  const systemPrompt = loadDirectorSystemPrompt(options?.platform, options?.durationSeconds);
 
   const archetypes = listArchetypes();
   const archetypeInstruction = options?.archetype
@@ -83,8 +87,12 @@ export async function generateDirectorScore(
     : "";
 
   // Resolve pacing tier: explicit --pacing override > archetype default > lookup table
+  const durationSeconds = Math.max(60, options?.durationSeconds ?? 600);
+  const targetWords = Math.round((durationSeconds / 60) * 147);
+  const minWords = Math.round(targetWords * 0.94);
+  const maxWords = Math.round(targetWords * 1.06);
   const pacingInstruction = isLongForm
-    ? "LONG-FORM PACING: Create 12-16 scenes. Each scene needs 110-140 spoken words. Total narration must be 1,700-2,200 words for a 10-15 minute episode. Use a clear educational narrative arc, explain concepts with examples, and include smooth transitions between ideas."
+    ? `LONG-FORM PACING: Create 12-16 scenes for a ${Math.round(durationSeconds / 60)}-minute episode. Target approximately ${targetWords} spoken words total (acceptable range ${minWords}-${maxWords}) at 147 words per minute. Use a clear educational narrative arc, explain concepts with examples, and include smooth transitions between ideas.`
     : buildPacingInstruction(options?.archetype, options?.pacing);
 
   const directionSection = options?.direction?.trim()
@@ -217,8 +225,12 @@ export async function reviseDirectorScore(
   const revisionGuidance = critique.revision_instructions
     ?? `Address these weaknesses: ${critique.weaknesses.join("; ")}`;
 
+  const durationSeconds = Math.max(60, options?.durationSeconds ?? 600);
+  const targetWords = Math.round((durationSeconds / 60) * 147);
+  const minWords = Math.round(targetWords * 0.94);
+  const maxWords = Math.round(targetWords * 1.06);
   const pacingInstruction = isLongForm
-    ? "LONG-FORM PACING: Preserve 12-16 scenes, 110-140 spoken words per scene, and 1,700-2,200 words total for a 10-15 minute episode. Do not compress into short-form."
+    ? `LONG-FORM PACING: Preserve 12-16 scenes and target approximately ${targetWords} spoken words total (acceptable range ${minWords}-${maxWords}) for a ${Math.round(durationSeconds / 60)}-minute episode. Do not compress into short-form.`
     : buildPacingInstruction(options?.archetype, options?.pacing);
 
   const videoEnabled = options?.videoEnabled ?? false;
