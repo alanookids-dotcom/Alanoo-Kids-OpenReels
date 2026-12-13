@@ -201,15 +201,15 @@ export async function reviseDirectorScore(
   researchContext: ResearchResult,
   originalScore: DirectorScore,
   critique: CritiqueResult,
-  options?: { archetype?: string; pacing?: string; videoEnabled?: boolean; direction?: string },
+  options?: { archetype?: string; pacing?: string; videoEnabled?: boolean; direction?: string; platform?: string },
 ): Promise<DirectorScoreOutput> {
-  const systemPrompt = loadDirectorSystemPrompt();
+  const isLongForm = options?.platform === "youtube-long";\n  const systemPrompt = loadDirectorSystemPrompt(options?.platform);
 
   // Build revision instructions from critique, guarding nullable revision_instructions
   const revisionGuidance = critique.revision_instructions
     ?? `Address these weaknesses: ${critique.weaknesses.join("; ")}`;
 
-  const pacingInstruction = buildPacingInstruction(options?.archetype, options?.pacing);
+  const pacingInstruction = isLongForm\n    ? "LONG-FORM PACING: Preserve 12-16 scenes, 110-140 spoken words per scene, and 1,700-2,200 words total for a 10-15 minute episode. Do not compress into short-form."\n    : buildPacingInstruction(options?.archetype, options?.pacing);
 
   const videoEnabled = options?.videoEnabled ?? false;
   const visualTypes = videoEnabled
