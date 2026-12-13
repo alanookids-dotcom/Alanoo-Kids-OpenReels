@@ -105,6 +105,7 @@ export function HomePage() {
   const [characterAdminToken, setCharacterAdminToken] = useState("");
   const [characterFiles, setCharacterFiles] = useState<Record<string, File | null>>({ tamim: null, marita: null, ali: null });
   const [characterStatus, setCharacterStatus] = useState<Record<string, string>>({});
+  const [savedCharacterRefs, setSavedCharacterRefs] = useState<Record<string, boolean>>({});
   const [uploadingCharacter, setUploadingCharacter] = useState("");
 
 
@@ -215,6 +216,25 @@ export function HomePage() {
                 placeholder="Private upload access token"
                 className="mb-3 h-9 text-xs"
               />
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="mb-3 h-8 text-[11px]"
+                disabled={!characterAdminToken}
+                onClick={async () => {
+                  try {
+                    const result = await api.listCharacterReferences(characterAdminToken);
+                    setSavedCharacterRefs(Object.fromEntries(result.items.map((item) => [item.character, item.uploaded])));
+                    setCharacterStatus((prev) => ({ ...prev, _library: "Private storage checked successfully" }));
+                  } catch (err) {
+                    setCharacterStatus((prev) => ({ ...prev, _library: err instanceof Error ? err.message : "Could not check storage" }));
+                  }
+                }}
+              >
+                Check saved references
+              </Button>
+              {characterStatus._library && <p className="mb-2 text-[10px] text-muted-foreground">{characterStatus._library}</p>}
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {(["tamim", "marita", "ali"] as const).map((character) => (
                   <div key={character} className="rounded-md bg-muted/40 p-2">
@@ -255,7 +275,9 @@ export function HomePage() {
                     >
                       {uploadingCharacter === character ? "Uploading..." : "Save reference"}
                     </Button>
-                    {characterStatus[character] && <p className="mt-1 text-[10px] text-muted-foreground">{characterStatus[character]}</p>}
+                    <p className="mt-1 text-[10px] text-muted-foreground">
+                      {savedCharacterRefs[character] ? "Saved privately ✓" : characterStatus[character] ?? "Not checked yet"}
+                    </p>
                   </div>
                 ))}
               </div>
