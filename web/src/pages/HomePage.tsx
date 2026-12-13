@@ -283,6 +283,10 @@ export function HomePage() {
               </div>
             </div>
 
+            <div className="mt-3 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-[11px] text-amber-200">
+              No-cost safe mode is active. Generation is paused before any external AI provider is called. You can save and verify character references without starting a paid job.
+            </div>
+
             {/* Controls Row */}
             <div className="mt-4 flex items-center gap-2 flex-wrap">
               {/* Platform selector */}
@@ -355,7 +359,7 @@ export function HomePage() {
               <div className="ml-auto">
                 <Button
                   type="submit"
-                  disabled={!hasTopic || loading}
+                  disabled={!hasTopic || loading || true}
                   className="gap-2 rounded-[10px] px-6 py-2.5 text-sm font-semibold"
                 >
                   {loading ? "Generating..." : "Generate"}
