@@ -1,5 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { timingSafeEqual } from "node:crypto";
 import cors from "@fastify/cors";
 import fastifyStatic from "@fastify/static";
 import { Queue, QueueEvents } from "bullmq";
@@ -30,7 +31,7 @@ const redis = new IORedis(REDIS_URL, { maxRetriesPerRequest: null });
 const queue = new Queue("openreels", { connection: redis });
 const queueEvents = new QueueEvents("openreels", { connection: redis.duplicate() });
 
-const app = Fastify({ logger: true });
+const app = Fastify({ logger: true, bodyLimit: 15 * 1024 * 1024 });
 
 await app.register(cors, { origin: true });
 
@@ -168,6 +169,73 @@ app.get("/api/v1/providers", async () => ({
     { key: "fal", label: "fal.ai (Kling, Wan, etc.)" },
   ],
 }));
+
+// --- Private character reference library ---
+// Files live on Railway's persistent /app/jobs volume and are never served as static assets.
+const CHARACTER_REFS_DIR = path.join(JOBS_DIR, "_character_refs");
+fs.mkdirSync(CHARACTER_REFS_DIR, { recursive: true });
+const CHARACTER_REF_TOKEN = process.env["CHARACTER_REF_ADMIN_TOKEN"] ?? "";
+const ALLOWED_CHARACTERS = new Set(["tamim", "marita", "ali"]);
+const ALLOWED_IMAGE_TYPES: Record<string, string> = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+};
+
+function authorizedCharacterRequest(request: { headers: Record<string, unknown> }): boolean {
+  const supplied = request.headers["x-character-admin-token"];
+  if (!CHARACTER_REF_TOKEN || typeof supplied !== "string") return false;
+  const a = Buffer.from(supplied);
+  const b = Buffer.from(CHARACTER_REF_TOKEN);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+app.get("/api/v1/character-references", async (request, reply) => {
+  if (!authorizedCharacterRequest(request)) return reply.status(401).send({ error: "Unauthorized" });
+  const items = await Promise.all([...ALLOWED_CHARACTERS].map(async (character) => {
+    const metaPath = path.join(CHARACTER_REFS_DIR, character, "meta.json");
+    try {
+      const meta = JSON.parse(await fs.promises.readFile(metaPath, "utf-8"));
+      return { character, uploaded: true, filename: meta.filename, contentType: meta.contentType, updatedAt: meta.updatedAt };
+    } catch {
+      return { character, uploaded: false };
+    }
+  }));
+  return { items, storage: "private-persistent-volume" };
+});
+
+app.post<{ Body: { character: string; filename: string; contentType: string; dataBase64: string } }>(
+  "/api/v1/character-references",
+  async (request, reply) => {
+    if (!authorizedCharacterRequest(request)) return reply.status(401).send({ error: "Unauthorized" });
+    const { character, filename, contentType, dataBase64 } = request.body ?? {};
+    if (!ALLOWED_CHARACTERS.has(character)) return reply.status(400).send({ error: "Unknown character" });
+    if (!ALLOWED_IMAGE_TYPES[contentType]) return reply.status(415).send({ error: "Only JPEG, PNG, and WebP images are allowed" });
+    if (typeof filename !== "string" || filename.length > 160 || typeof dataBase64 !== "string") {
+      return reply.status(400).send({ error: "Invalid image payload" });
+    }
+    const cleanBase64 = dataBase64.replace(/^data:[^;]+;base64,/, "");
+    if (cleanBase64.length > 12 * 1024 * 1024 || !/^[A-Za-z0-9+/]*={0,2}$/.test(cleanBase64)) {
+      return reply.status(413).send({ error: "Image too large or invalid base64" });
+    }
+    const bytes = Buffer.from(cleanBase64, "base64");
+    if (!bytes.length || bytes.length > 9 * 1024 * 1024) return reply.status(413).send({ error: "Image must be smaller than 9 MB" });
+    // Verify file signatures; do not trust the browser-provided MIME type alone.
+    const validSignature =
+      (contentType === "image/jpeg" && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) ||
+      (contentType === "image/png" && bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))) ||
+      (contentType === "image/webp" && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP");
+    if (!validSignature) return reply.status(400).send({ error: "Image signature does not match its file type" });
+    const dir = path.join(CHARACTER_REFS_DIR, character);
+    await fs.promises.mkdir(dir, { recursive: true, mode: 0o700 });
+    const ext = ALLOWED_IMAGE_TYPES[contentType]!;
+    const target = path.join(dir, "reference" + ext);
+    await fs.promises.writeFile(target, bytes, { mode: 0o600 });
+    const meta = { character, filename: path.basename(filename), contentType, sizeBytes: bytes.length, updatedAt: new Date().toISOString() };
+    await fs.promises.writeFile(path.join(dir, "meta.json"), JSON.stringify(meta, null, 2), { mode: 0o600 });
+    return reply.status(201).send({ ok: true, character, sizeBytes: bytes.length, storage: "private-persistent-volume" });
+  },
+);
 
 // --- Job creation ---
 interface CreateJobBody {
