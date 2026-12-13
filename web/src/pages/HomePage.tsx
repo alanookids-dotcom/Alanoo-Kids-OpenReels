@@ -368,6 +368,24 @@ export function HomePage() {
                 ))}
               </ol>
               <p className="mt-2 text-[10px] text-muted-foreground">Quality gate: reference sheets are identity guides only, never finished scenes. Every scene requires its own designed background, action and composition.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <a
+                  href="/api/v1/free-plans/five-senses/google-flow"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center rounded-md bg-primary px-3 py-2 text-[11px] font-semibold text-primary-foreground hover:opacity-90"
+                >
+                  Open Google Flow shot prompts (JSON)
+                </a>
+                <a
+                  href="/api/v1/free-plans/five-senses/production-bible"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center rounded-md border border-border px-3 py-2 text-[11px] font-medium text-foreground hover:bg-muted"
+                >
+                  Open production bible
+                </a>
+              </div>
             </section>
 
             {/* Controls Row */}
