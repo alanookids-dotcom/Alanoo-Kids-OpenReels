@@ -46,8 +46,10 @@ function loadDirectorSystemPrompt(platform?: string): string {
   }
 
   if (platform === "youtube-long") {
-    systemPrompt += "\\n\\n## PLATFORM OVERRIDE: LONG-FORM YOUTUBE\\nThis is a 10-15 minute horizontal 16:9 educational episode, NOT a Short. Create 12-16 scenes with a coherent beginning, middle, and end. Write 110-140 spoken words per scene and 1,700-2,200 words total, paced at approximately 145-150 words per minute. Do not compress the story into a short-form hook/CTA format. Scene 1 introduces the episode; middle scenes teach and develop the story; the final scene provides a concise recap and natural sign-off. Every scene must have enough narration to sustain its visual duration.\\n";
-  }\n\n  // Inject full playbook for content strategy guidance
+    systemPrompt += "\n\n## PLATFORM OVERRIDE: LONG-FORM YOUTUBE\nThis is a 10-15 minute horizontal 16:9 educational episode, NOT a Short. Create 12-16 scenes with a coherent beginning, middle, and end. Write 110-140 spoken words per scene and 1,700-2,200 words total, paced at approximately 145-150 words per minute. Do not compress the story into a short-form hook/CTA format. Scene 1 introduces the episode; middle scenes teach and develop the story; the final scene provides a concise recap and natural sign-off. Every scene must have enough narration to sustain its visual duration.\n";
+  }
+
+  // Inject full playbook for content strategy guidance
   try {
     const playbook = loadPlaybook();
     systemPrompt += "\n\n## Reference: Content Playbook\n\n" + playbook;
