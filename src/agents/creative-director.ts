@@ -216,10 +216,10 @@ export async function reviseDirectorScore(
   researchContext: ResearchResult,
   originalScore: DirectorScore,
   critique: CritiqueResult,
-  options?: { archetype?: string; pacing?: string; videoEnabled?: boolean; direction?: string; platform?: string },
+  options?: { archetype?: string; pacing?: string; videoEnabled?: boolean; direction?: string; platform?: string; durationSeconds?: number },
 ): Promise<DirectorScoreOutput> {
   const isLongForm = options?.platform === "youtube-long";
-  const systemPrompt = loadDirectorSystemPrompt(options?.platform);
+  const systemPrompt = loadDirectorSystemPrompt(options?.platform, options?.durationSeconds);
 
   // Build revision instructions from critique, guarding nullable revision_instructions
   const revisionGuidance = critique.revision_instructions
