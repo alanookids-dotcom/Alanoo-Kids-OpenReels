@@ -434,7 +434,7 @@ function buildPipelineWorkflow(
       cb.onStageStart?.("director");
       const start = Date.now();
       const videoEnabled = !opts.noVideo && (opts.videoProviders?.length ?? 0) > 0;
-      const directorOpts = { archetype: opts.archetype, pacing: opts.pacing, videoEnabled, direction: opts.direction, platform: opts.platform };
+      const directorOpts = { archetype: opts.archetype, pacing: opts.pacing, videoEnabled, direction: opts.direction, platform: opts.platform, durationSeconds: opts.durationSeconds };
 
       // ── Replay mode: use provided score, skip generation + revision ──
       if (opts.replayScore) {
