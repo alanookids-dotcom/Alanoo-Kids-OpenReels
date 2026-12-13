@@ -271,6 +271,39 @@ app.get("/api/v1/free-plans/five-senses", async () => {
   };
 });
 
+// --- Google Flow-ready shot pack: one independent clip per prompt, no storyboard grids ---
+app.get("/api/v1/free-plans/five-senses/google-flow", async () => {
+  const continuity = "ALANOO KIDS CONTINUITY: Use the uploaded approved character reference for the named child only. Preserve that child's exact face, hairstyle, glasses, age appearance, body proportions and original clothes. Do not invent, replace, merge or redesign characters. Premium cinematic 3D children's animation, warm natural lighting, expressive but subtle acting, clean family-friendly composition. No captions, no subtitles, no logos, no watermark, no music. Generate only this single shot; never create a collage, storyboard, contact sheet, split screen or multiple panels.";
+  const shots = [
+    { id: "FLOW-01", sense: "Sight", seconds: 8, reference: "Tamim", prompt: "A single horizontal 16:9 cinematic shot in a colorful magical garden. Tamim, a five-year-old boy, stands beside vivid flowers and watches a bright blue butterfly flutter past his eyes. He points toward the butterfly with a delighted expression. Show his full body and the butterfly clearly in the same composition. Camera: begin with a gentle wide establishing view, then slowly dolly toward a medium shot. Keep the garden location and warm morning light consistent for all following shots.", dialogue: "I can see so many beautiful colors with my eyes!", sfx: "Gentle garden ambience, butterfly wings, soft leaves rustling." },
+    { id: "FLOW-02", sense: "Hearing", seconds: 8, reference: "Marita", prompt: "A single horizontal 16:9 cinematic shot in the exact same colorful magical garden and same warm morning light. Marita, a nine-year-old girl, pauses beneath a leafy branch, cups one hand behind her ear and looks up at two small birds singing on the branch. Show Marita clearly in the foreground and the birds visibly singing. Camera: medium eye-level shot, gentle tilt up to the birds and back to her expression. Preserve continuity with the previous garden shot.", dialogue: "I hear the little birds singing!", sfx: "Clear gentle birdsong, leaves rustling, soft breeze." },
+    { id: "FLOW-03", sense: "Smell", seconds: 8, reference: "Ali", prompt: "A single horizontal 16:9 cinematic shot in the exact same magical garden, same time of day and lighting. Ali, a fourteen-year-old boy, stands beside a flower patch, gently brings one flower near his nose without picking it, takes a small sniff and smiles because it smells wonderful. Keep Ali's face unobstructed and the flower clearly visible. Camera: medium shot with a subtle slow lateral move, then a brief close view of the flower and his delighted expression. Preserve continuity.", dialogue: "Mmm! This flower smells wonderful!", sfx: "Soft breeze, gentle petals and leaves rustling." },
+    { id: "FLOW-04", sense: "Taste", seconds: 8, reference: "Tamim", prompt: "A single horizontal 16:9 cinematic shot at a small picnic table in the exact same magical garden, same warm morning light. Tamim, matching his approved reference exactly, picks up one clean ripe red strawberry, takes one small bite and smiles with delight. Show both the strawberry and Tamim's face clearly. Camera: close view of the strawberry, then a smooth gentle push to Tamim's happy reaction. Child-safe natural action, no exaggerated mouth movement. Preserve continuity.", dialogue: "Yum! This strawberry tastes sweet!", sfx: "Soft strawberry bite, subtle happy chime, quiet garden ambience." },
+    { id: "FLOW-05", sense: "Touch", seconds: 8, reference: "Tamim, Marita and Ali", prompt: "A single horizontal 16:9 cinematic group shot beside a large friendly tree in the same magical garden, same warm morning light. Tamim, Marita and Ali, each matching their own approved reference exactly, stand together and gently run their fingertips over the textured tree bark to feel its rough surface. Show all three children clearly with correct relative heights and original clothes; their hands visibly touch the bark. They exchange happy smiles. Camera: medium three-shot with a slow smooth arc around the group. End on their shared smile to create a satisfying conclusion.", dialogue: "We feel the world with our skin. Five senses, five ways to explore!", sfx: "Fingers brushing rough bark, leaves rustling, gentle closing chime." }
+  ];
+  return {
+    project: "Alanoo Kids — The Amazing Five Senses",
+    target: "Google Flow",
+    mode: "one-shot-at-a-time",
+    storyboardGrid: false,
+    totalDurationSeconds: 40,
+    clipCount: shots.length,
+    aspectRatio: "16:9",
+    language: "American English",
+    globalContinuityInstruction: continuity,
+    instructions: [
+      "Create each clip separately in Google Flow; do not ask Flow for a 3x3 board or collage.",
+      "Attach the named approved character reference image(s) to each shot before generating.",
+      "Use the previous clip as a visual reference when Flow supports it, to preserve the same garden and lighting.",
+      "Generate one 8-second shot per prompt, then assemble the five clips in order.",
+      "Add the dialogue as a separate American-English voice track and the listed sound effects; keep music off.",
+      "Review face, clothing, hands, props and scene continuity before accepting each clip."
+    ],
+    shots: shots.map(shot => ({ ...shot, prompt: continuity + " " + shot.prompt, audioDirection: { dialogue: shot.dialogue, delivery: "American English, child-friendly, clear and unhurried", soundEffects: shot.sfx, music: "none" } })),
+    note: "Prompt pack only. It does not call Google Flow or any paid provider and does not generate media."
+  };
+});
+
 // --- Free local MP4 assembly from privately stored character stills ---
 const renderFiveSenses = async (request: any, reply: any) => {
   const plan = [
