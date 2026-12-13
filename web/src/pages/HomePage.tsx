@@ -347,6 +347,29 @@ export function HomePage() {
               )}
             </div>
 
+            <section className="mt-4 rounded-lg border border-border p-3">
+              <div className="text-xs font-semibold text-foreground">Alanoo Kids — Production Pipeline</div>
+              <p className="mt-1 text-[11px] text-muted-foreground">Scene-first workflow. Each stage is reviewed before the next. Free planning and local assembly; paid external generation remains disabled.</p>
+              <ol className="mt-3 grid gap-2 sm:grid-cols-2">
+                {[
+                  ["01", "Story & duration", "Set story, audience, runtime and platform."],
+                  ["02", "Production bible", "Lock identity, clothing, locations, props, lighting and style."],
+                  ["03", "Storyboard batches", "Create connected 3×3 boards, 9 scenes per batch; use 2×2 only when four larger panels are needed."],
+                  ["04", "Scene extraction", "Export every approved panel as its own image, in order, without numbers or borders."],
+                  ["05", "Animation & SFX", "Animate actions, expressions and camera movement; natural sound effects only, no music."],
+                  ["06", "Dialogue / narration", "Create consistent character dialogue or one continuous narrator track, synchronized to visuals."],
+                  ["07", "Edit & quality check", "Assemble in sequence and check identity, continuity, audio sync, duration and aspect ratio."]
+                ].map(([n, title, desc]) => (
+                  <li key={n} className="rounded-md bg-muted/40 p-2">
+                    <div className="text-[10px] font-semibold text-muted-foreground">{n}</div>
+                    <div className="mt-0.5 text-xs font-semibold">{title}</div>
+                    <p className="mt-0.5 text-[10px] text-muted-foreground">{desc}</p>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-2 text-[10px] text-muted-foreground">Quality gate: reference sheets are identity guides only, never finished scenes. Every scene requires its own designed background, action and composition.</p>
+            </section>
+
             {/* Controls Row */}
             <div className="mt-4 flex items-center gap-2 flex-wrap">
               {/* Platform selector */}
