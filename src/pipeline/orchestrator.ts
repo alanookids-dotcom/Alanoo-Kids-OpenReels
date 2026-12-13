@@ -165,7 +165,11 @@ async function generateAIImage(
   }
 
   try {
-    const imageBuffer = await opts.imageGen.generate(prompt);
+    const platformConfig = getPlatformConfig(opts.platform);
+    const imageStyle = platformConfig.width > platformConfig.height
+      ? "Landscape 16:9 composition for long-form YouTube video"
+      : "Vertical portrait composition for short-form video";
+    const imageBuffer = await opts.imageGen.generate(prompt, imageStyle);
     const filePath = path.join(assetsDir, `scene-${sceneIndex}-ai.png`);
     fs.writeFileSync(filePath, imageBuffer);
     return { path: filePath, usage, durationSeconds: null };
@@ -197,7 +201,11 @@ async function generateAIImage(
       throw err;
     }
 
-    const imageBuffer = await opts.imageGen.generate(prompt);
+    const platformConfig = getPlatformConfig(opts.platform);
+    const imageStyle = platformConfig.width > platformConfig.height
+      ? "Landscape 16:9 composition for long-form YouTube video"
+      : "Vertical portrait composition for short-form video";
+    const imageBuffer = await opts.imageGen.generate(prompt, imageStyle);
     const filePath = path.join(assetsDir, `scene-${sceneIndex}-ai.png`);
     fs.writeFileSync(filePath, imageBuffer);
     return { path: filePath, usage, durationSeconds: null };
