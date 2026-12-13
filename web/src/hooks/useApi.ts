@@ -152,7 +152,29 @@ export interface CreateJobRequest {
   };
 }
 
+export interface CharacterReferenceItem {
+  character: "tamim" | "marita" | "ali";
+  uploaded: boolean;
+  filename?: string;
+  contentType?: string;
+  updatedAt?: string;
+}
+
 export const api = {
+  listCharacterReferences(token: string) {
+    return fetchJson<{ items: CharacterReferenceItem[]; storage: string }>("/character-references", {
+      headers: { "x-character-admin-token": token },
+    });
+  },
+
+  uploadCharacterReference(token: string, character: string, filename: string, contentType: string, dataBase64: string) {
+    return fetchJson<{ ok: boolean; character: string; sizeBytes: number; storage: string }>("/character-references", {
+      method: "POST",
+      headers: { "x-character-admin-token": token },
+      body: JSON.stringify({ character, filename, contentType, dataBase64 }),
+    });
+  },
+
   createJob(data: CreateJobRequest) {
     return fetchJson<{ id: string }>("/jobs", {
       method: "POST",
