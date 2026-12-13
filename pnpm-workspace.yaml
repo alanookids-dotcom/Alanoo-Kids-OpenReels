@@ -1,3 +1,11 @@
 packages:
   - 'web'
   - 'docs'
+
+onlyBuiltDependencies:
+  - esbuild
+  - msgpackr-extract
+  - msw
+  - onnxruntime-node
+  - protobufjs
+  - sharp
