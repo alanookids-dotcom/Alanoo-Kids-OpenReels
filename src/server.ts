@@ -268,6 +268,15 @@ app.post<{ Body: CreateJobBody }>("/api/v1/jobs", async (request, reply) => {
   const { topic, durationSeconds, archetype, pacing, platform, dryRun, noMusic, noVideo, direction, score, providers, keys } =
     request.body ?? {};
 
+  // No-cost mode: fail closed before enqueueing any worker task or external provider call.
+  if (process.env["ALLOW_PAID_GENERATION"] !== "true") {
+    return reply.status(403).send({
+      error: "Generation is disabled in no-cost mode. No external generation request was started.",
+      mode: "no-cost",
+      generationEnabled: false,
+    });
+  }
+
   if (!topic || typeof topic !== "string" || topic.trim().length === 0) {
     return reply.status(400).send({ error: "topic is required" });
   }
