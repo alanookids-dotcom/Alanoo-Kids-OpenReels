@@ -13,15 +13,14 @@ export class OpenAIImage implements ImageProvider {
   }
 
   async generate(prompt: string, style?: string): Promise<Buffer> {
-    const fullPrompt = style
-      ? `${prompt}. Style: ${style}. Vertical portrait orientation, 2:3 aspect ratio. No text, no watermarks.`
-      : `${prompt}. Vertical portrait orientation, 2:3 aspect ratio. No text, no watermarks.`;
+    const landscape = style?.toLowerCase().includes("landscape") ?? false;
+    const fullPrompt = `${prompt}. ${style ? `Style: ${style}. ` : ""}${landscape ? "Landscape 16:9 composition." : "Vertical portrait 2:3 composition."} No text, no watermarks.`;
 
     const response = await this.client.images.generate({
       model: this.model,
       prompt: fullPrompt,
       n: 1,
-      size: "1024x1536",
+      size: landscape ? "1536x1024" : "1024x1536",
       quality: "high",
       output_format: "png",
     });
