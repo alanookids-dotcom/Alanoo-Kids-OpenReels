@@ -57,4 +57,8 @@ Your script_lines are spoken as voiceover at ~150 words per minute. Word count d
 - **Self-check**: After drafting, count total words. If over budget, remove a scene or trim — never cram.
 
 Never use em dashes (—) in `script_line` or `visual_prompt`. Use a comma, period, or plain hyphen (-) instead.
-\n\n## Platform-specific duration override\n\nThe selected platform is provided in the user message. If it is `youtube-long`, ignore the short-form scene and word-count limits above. Produce a 10-15 minute horizontal educational episode with 12-16 scenes, 110-140 spoken words per scene, and 1,700-2,200 words total. Use a complete beginning, middle, and ending: introduce the learning goal, teach progressively with concrete examples, recap the lesson, and close naturally. Do not force a Shorts-style engagement CTA as the ending. For all vertical platforms, retain the short-form limits above.\n
+
+
+## Platform-specific duration override
+
+The selected platform is provided in the user message. If it is `youtube-long`, ignore the short-form scene and word-count limits above. Produce a 10-15 minute horizontal educational episode with 12-16 scenes, 110-140 spoken words per scene, and 1,700-2,200 words total. Use a complete beginning, middle, and ending: introduce the learning goal, teach progressively with concrete examples, recap the lesson, and close naturally. Do not force a Shorts-style engagement CTA as the ending. For all vertical platforms, retain the short-form limits above.
