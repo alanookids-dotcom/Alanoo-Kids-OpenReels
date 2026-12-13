@@ -303,20 +303,20 @@ const renderFiveSenses = async (request: any, reply: any) => {
       const segment = path.join(outputDir, "scene-" + (i + 1) + ".mp4");
       await fs.promises.writeFile(textFile, scene.label + "  |  " + scene.line, { mode: 0o600 });
       const filters = [
-        "scale=1920:1080:force_original_aspect_ratio=increase",
-        "crop=1920:1080",
+        "scale=1280:720:force_original_aspect_ratio=increase",
+        "crop=1280:720",
         
-        "drawbox=x=0:y=ih-190:w=iw:h=190:color=black@0.52:t=fill",
-        "drawtext=fontfile=" + font + ":textfile=" + textFile + ":fontcolor=white:fontsize=42:x=(w-text_w)/2:y=h-125"
+        "drawbox=x=0:y=ih-130:w=iw:h=130:color=black@0.52:t=fill",
+        "drawtext=fontfile=" + font + ":textfile=" + textFile + ":fontcolor=white:fontsize=28:x=(w-text_w)/2:y=h-85"
       ].join(",");
-      execFileSync("ffmpeg", ["-y","-loop","1","-i",input,"-vf",filters,"-t","8","-r","24","-an","-c:v","libx264","-preset","ultrafast","-pix_fmt","yuv420p",segment], { stdio:"pipe", timeout:120000 });
+      execFileSync("ffmpeg", ["-y","-loop","1","-i",input,"-vf",filters,"-t","8","-r","12","-an","-c:v","libx264","-preset","ultrafast","-crf","30","-threads","2","-pix_fmt","yuv420p",segment], { stdio:"pipe", timeout:120000 });
       segments.push(segment);
     }
     const listPath = path.join(outputDir,"concat.txt");
     await fs.promises.writeFile(listPath,segments.map(f => "file '" + f.replace(/'/g,"'\\''") + "'").join("\n"),{mode:0o600});
     const finalPath = path.join(outputDir,"Alanoo-Kids-Five-Senses-40s.mp4");
     execFileSync("ffmpeg",["-y","-f","concat","-safe","0","-i",listPath,"-c","copy","-movflags","+faststart",finalPath],{stdio:"pipe",timeout:120000});
-    return { ok:true, mode:"free-local-assembly", video:"/api/v1/free-render/five-senses/download", durationSeconds:40, scenes:5, resolution:"1920x1080", fps:24, audio:"none", note:"Still-image pan/zoom video with captions; no generated narration or sound effects." };
+    return { ok:true, mode:"free-local-assembly", video:"/api/v1/free-render/five-senses/download", durationSeconds:40, scenes:5, resolution:"1280x720", fps:12, audio:"none", note:"Still-image pan/zoom video with captions; no generated narration or sound effects." };
   } catch (error) {
     request.log.error(error);
     return reply.status(500).send({ error:"Local FFmpeg assembly failed", detail:String(error).slice(0,500), mode:"no-cost" });
