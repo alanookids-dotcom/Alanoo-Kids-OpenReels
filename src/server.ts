@@ -272,7 +272,7 @@ app.get("/api/v1/free-plans/five-senses", async () => {
 });
 
 // --- Free local MP4 assembly from privately stored character stills ---
-const renderFiveSenses = async (_request: any, reply: any) => {
+const renderFiveSenses = async (request: any, reply: any) => {
   const plan = [
     { character: "tamim", label: "SIGHT", line: "I can see beautiful colors with my eyes!" },
     { character: "marita", label: "HEARING", line: "I hear the birds singing with my ears!" },
