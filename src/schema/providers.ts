@@ -44,8 +44,13 @@ export interface WordTimestamp {
   end: number;
 }
 
+export interface ImageReference {
+  mimeType: string;
+  dataBase64: string;
+}
+
 export interface ImageProvider {
-  generate(prompt: string, style?: string): Promise<Buffer>;
+  generate(prompt: string, style?: string, references?: ImageReference[]): Promise<Buffer>;
 }
 
 export interface StockCandidate {
