@@ -336,16 +336,14 @@ const renderFiveSenses = async (request: any, reply: any) => {
       const segment = path.join(outputDir, "scene-" + (i + 1) + ".mp4");
       await fs.promises.writeFile(textFile, scene.label + "  |  " + scene.line, { mode: 0o600 });
       const filters = [
-        // Build a full-frame blurred backdrop from the same approved reference,
-        // place the isolated full-body character in the foreground, then apply
-        // a slow camera push-in so the output is not a motionless still.
+        // Build a full-frame blurred backdrop, foreground character and a
+        // labeled motion chain so zoompan receives the composed video stream.
         "split[bg][fg]",
         "[bg]scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,boxblur=28:12[backdrop]",
         "[fg]crop=235:445:10:65,scale=520:680:force_original_aspect_ratio=decrease[character]",
-        "[backdrop][character]overlay=(W-w)/2:(H-h)/2:shortest=1",
-        "zoompan=z='min(zoom+0.0012,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=96:s=1280x720:fps=12",
-        "drawbox=x=0:y=ih-130:w=iw:h=130:color=black@0.52:t=fill",
-        "drawtext=fontfile=" + font + ":textfile=" + textFile + ":fontcolor=white:fontsize=28:x=(w-text_w)/2:y=h-85"
+        "[backdrop][character]overlay=(W-w)/2:(H-h)/2:shortest=1[composite]",
+        "[composite]zoompan=z='min(zoom+0.0012,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=96:s=1280x720:fps=12[motion]",
+        "[motion]drawbox=x=0:y=ih-130:w=iw:h=130:color=black@0.52:t=fill,drawtext=fontfile=" + font + ":textfile=" + textFile + ":fontcolor=white:fontsize=28:x=(w-text_w)/2:y=h-85"
       ].join(";");
       execFileSync("ffmpeg", ["-y","-loop","1","-i",input,"-filter_complex",filters,"-t","8","-r","12","-an","-c:v","libx264","-preset","ultrafast","-crf","27","-threads","2","-pix_fmt","yuv420p",segment], { stdio:"pipe", timeout:120000 });
       segments.push(segment);
