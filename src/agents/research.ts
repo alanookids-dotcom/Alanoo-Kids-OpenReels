@@ -18,7 +18,7 @@ export interface ResearchOutput {
   usage: LLMUsage;
 }
 
-export async function research(llm: LLMProvider, topic: string): Promise<ResearchOutput> {
+export async function research(llm: LLMProvider, topic: string, platform?: string): Promise<ResearchOutput> {
   let systemPrompt =
     "You are a research assistant. Given a topic, search the web for current information and produce a structured research summary with key facts, mood/tone, and sources.";
 
@@ -30,7 +30,7 @@ export async function research(llm: LLMProvider, topic: string): Promise<Researc
 
   const result = await llm.generate({
     systemPrompt,
-    userMessage: `Research this topic for a short-form video script: ${topic}`,
+    userMessage: platform === "youtube-long"\n      ? `Research this topic for a 10-15 minute educational YouTube episode: ${topic}. Gather enough accurate, well-organized facts, explanations, examples, and practical details to support 12-16 narrated scenes and approximately 1,700-2,200 spoken words. Include key definitions, examples, misconceptions, and a logical teaching sequence.`\n      : `Research this topic for a short-form video script: ${topic}`,
     schema: ResearchResult,
     enableWebSearch: true,
   });
