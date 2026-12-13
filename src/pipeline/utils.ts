@@ -54,6 +54,7 @@ export interface PipelineOptions {
   archetype?: string;
   pacing?: string;
   platform: string;
+  durationSeconds?: number;
   dryRun: boolean;
   preview: boolean;
   outputDir: string;
