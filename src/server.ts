@@ -279,7 +279,8 @@ app.post<{ Body: CreateJobBody }>("/api/v1/jobs", async (request, reply) => {
     archetype,
     pacing,
     platform: resolvedPlatform,
-    dryRun: dryRun ?? false,
+    durationSeconds,
+    dryRun, dryRun ?? false,
     noMusic: noMusic !== false,
     noVideo: noVideo !== false,
     ...(direction?.trim() ? { direction: direction.trim() } : {}),
@@ -308,6 +309,8 @@ app.post<{ Body: CreateJobBody }>("/api/v1/jobs", async (request, reply) => {
     topic: topic.trim(),
     archetype,
     pacing,
+    platform: resolvedPlatform,
+    durationSeconds,
     status: "queued",
     createdAt: new Date().toISOString(),
     stages: Object.fromEntries(
