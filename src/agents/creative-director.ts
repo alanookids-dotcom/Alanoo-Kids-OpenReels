@@ -36,7 +36,7 @@ export interface DirectorScoreOutput {
 }
 
 /** Load the creative director system prompt with playbook injection */
-function loadDirectorSystemPrompt(): string {
+function loadDirectorSystemPrompt(platform?: string): string {
   let systemPrompt = buildDefaultPrompt();
 
   try {
@@ -45,7 +45,7 @@ function loadDirectorSystemPrompt(): string {
     // Use default
   }
 
-  // Inject full playbook for content strategy guidance
+  if (platform === "youtube-long") {\n    systemPrompt += "\\n\\n## PLATFORM OVERRIDE: LONG-FORM YOUTUBE\\nThis is a 10-15 minute horizontal 16:9 educational episode, NOT a Short. Create 12-16 scenes with a coherent beginning, middle, and end. Write 110-140 spoken words per scene and 1,700-2,200 words total, paced at approximately 145-150 words per minute. Do not compress the story into a short-form hook/CTA format. Scene 1 introduces the episode; middle scenes teach and develop the story; the final scene provides a concise recap and natural sign-off. Every scene must have enough narration to sustain its visual duration.\\n";\n  }\n\n  // Inject full playbook for content strategy guidance
   try {
     const playbook = loadPlaybook();
     systemPrompt += "\n\n## Reference: Content Playbook\n\n" + playbook;
@@ -60,9 +60,9 @@ export async function generateDirectorScore(
   llm: LLMProvider,
   topic: string,
   researchContext: ResearchResult,
-  options?: { archetype?: string; pacing?: string; videoEnabled?: boolean; direction?: string },
+  options?: { archetype?: string; pacing?: string; videoEnabled?: boolean; direction?: string; platform?: string },
 ): Promise<DirectorScoreOutput> {
-  const systemPrompt = loadDirectorSystemPrompt();
+  const isLongForm = options?.platform === "youtube-long";\n  const systemPrompt = loadDirectorSystemPrompt(options?.platform);
 
   const archetypes = listArchetypes();
   const archetypeInstruction = options?.archetype
@@ -78,13 +78,13 @@ export async function generateDirectorScore(
     : "";
 
   // Resolve pacing tier: explicit --pacing override > archetype default > lookup table
-  const pacingInstruction = buildPacingInstruction(options?.archetype, options?.pacing);
+  const pacingInstruction = isLongForm\n    ? "LONG-FORM PACING: Create 12-16 scenes. Each scene needs 110-140 spoken words. Total narration must be 1,700-2,200 words for a 10-15 minute episode. Use a clear educational narrative arc, explain concepts with examples, and include smooth transitions between ideas."\n    : buildPacingInstruction(options?.archetype, options?.pacing);
 
   const directionSection = options?.direction?.trim()
     ? `\n## Creative Direction (from the producer)\n\n${options.direction}\n\nHonor these creative constraints while exercising your judgment on anything not specified.\n`
     : "";
 
-  const userMessage = `Topic: ${topic}
+  const userMessage = `Platform: ${options?.platform ?? "youtube"}\n\nTopic: ${topic}
 
 Research context:
 ${researchContext.summary}
@@ -134,7 +134,7 @@ If over budget, cut a scene rather than cramming.`;
 }
 
 function buildDefaultPrompt(): string {
-  return `You are a Creative Director for short-form video content. Your job is to create a detailed per-scene production plan (DirectorScore) that will drive the entire video creation pipeline.
+  return `You are a Creative Director for educational video content. Your job is to create a detailed per-scene production plan (DirectorScore) that will drive the entire video creation pipeline. Follow the platform-specific duration and scene-count instructions in the user message. For short-form videos, keep the script concise. For long-form YouTube episodes, develop a complete lesson and narrative with sufficient spoken narration for the requested duration.
 
 You must output a DirectorScore with:
 - emotional_arc: A journey descriptor (e.g., "curiosity-to-wisdom", "shock-to-understanding")
