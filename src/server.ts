@@ -367,7 +367,7 @@ app.get("/api/v1/free-render/five-senses/status", async () => {
   const file = path.join(JOBS_DIR,"_free_five_senses","Alanoo-Kids-Five-Senses-40s.mp4");
   if (!fs.existsSync(file)) return { ready: false, message: "MP4 file not found on persistent job volume." };
   const stat = await fs.promises.stat(file);
-  return { ready: true, filename: "Alanoo-Kids-Five-Senses-40s.mp4", bytes: stat.size, sizeMB: Number((stat.size / 1048576).toFixed(2)), durationSeconds: 40, resolution: "1280x720", fps: 12, audio: "offline American-English narration; no music", download: "/api/v1/free-render/five-senses/download" };
+  return { ready: true, filename: "Alanoo-Kids-Five-Senses-40s.mp4", bytes: stat.size, sizeMB: Number((stat.size / 1048576).toFixed(2)), durationSeconds: 40, resolution: "1280x720", fps: 12, audio: "none", download: "/api/v1/free-render/five-senses/download" };
 });
 
 app.get("/api/v1/free-render/five-senses/download", async (_request, reply) => {
