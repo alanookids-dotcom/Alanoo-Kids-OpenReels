@@ -272,7 +272,7 @@ app.get("/api/v1/free-plans/five-senses", async () => {
 });
 
 // --- Free local MP4 assembly from privately stored character stills ---
-app.post("/api/v1/free-render/five-senses", async (_request, reply) => {
+const renderFiveSenses = async (_request: any, reply: any) => {
   const plan = [
     { character: "tamim", label: "SIGHT", line: "I can see beautiful colors with my eyes!" },
     { character: "marita", label: "HEARING", line: "I hear the birds singing with my ears!" },
@@ -321,7 +321,10 @@ app.post("/api/v1/free-render/five-senses", async (_request, reply) => {
     request.log.error(error);
     return reply.status(500).send({ error:"Local FFmpeg assembly failed", detail:String(error).slice(0,500), mode:"no-cost" });
   }
-});
+};
+
+app.post("/api/v1/free-render/five-senses", renderFiveSenses);
+app.get("/api/v1/free-render/five-senses/render", renderFiveSenses);
 
 app.get("/api/v1/free-render/five-senses/download", async (_request, reply) => {
   const file = path.join(JOBS_DIR,"_free_five_senses","Alanoo-Kids-Five-Senses-40s.mp4");
