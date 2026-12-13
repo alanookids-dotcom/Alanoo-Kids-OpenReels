@@ -336,8 +336,8 @@ const renderFiveSenses = async (request: any, reply: any) => {
       const segment = path.join(outputDir, "scene-" + (i + 1) + ".mp4");
       const speechFile = path.join(outputDir, "voice-" + (i + 1) + ".wav");
       await fs.promises.writeFile(textFile, scene.label + "  |  " + scene.line, { mode: 0o600 });
-      // Offline American-English narration; runs locally without API keys or paid credits.
-      execFileSync("espeak-ng", ["-v", "en-us+f3", "-s", "138", "-a", "165", "-w", speechFile, scene.line], { stdio:"pipe", timeout:30000 });
+      // Offline American-English narration; fail clearly if the binary is missing.
+      execFileSync("/usr/bin/espeak-ng", ["-v", "en-us+f3", "-s", "138", "-a", "165", "-w", speechFile, scene.line], { stdio:"pipe", timeout:30000 });
       const filters = [
         // Build a full-frame blurred backdrop, foreground character and a
         // labeled motion chain so zoompan receives the composed video stream.
