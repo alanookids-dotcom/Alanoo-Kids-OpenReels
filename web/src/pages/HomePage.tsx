@@ -377,14 +377,6 @@ export function HomePage() {
                 >
                   Open Google Flow shot prompts (JSON)
                 </a>
-                <a
-                  href="/api/v1/free-plans/five-senses/production-bible"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center rounded-md border border-border px-3 py-2 text-[11px] font-medium text-foreground hover:bg-muted"
-                >
-                  Open production bible
-                </a>
               </div>
             </section>
 
